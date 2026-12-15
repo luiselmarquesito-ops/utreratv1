@@ -50,7 +50,6 @@
       gap: 10px;
     }
 
-    /* Cabecera superior con marca y controles rápidos */
     .cabecera {
       display: flex;
       align-items: center;
@@ -153,7 +152,6 @@
       color: #09090b;
     }
 
-    /* Zona principal del reproductor */
     .zona-tv {
       position: relative;
       flex: 1;
@@ -166,14 +164,25 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
     }
 
-    /* Ocupar el 100% real al entrar en pantalla completa */
+    body.modo-pantalla-completa .app {
+      padding: 0;
+      gap: 0;
+    }
+
+    body.modo-pantalla-completa .cabecera,
+    body.modo-pantalla-completa .barra-redes {
+      display: none;
+    }
+
+    body.modo-pantalla-completa .zona-tv,
     .zona-tv:fullscreen,
-    .zona-tv:-webkit-full-screen,
-    .zona-tv.simulada-fullscreen {
+    .zona-tv:-webkit-full-screen {
       position: fixed !important;
-      inset: 0 !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
       width: 100vw !important;
-      height: 100vh !important;
       height: 100dvh !important;
       max-width: none !important;
       max-height: none !important;
@@ -193,39 +202,33 @@
       background: #000000;
     }
 
-    .zona-tv:fullscreen .reproductor,
-    .zona-tv:-webkit-full-screen .reproductor,
-    .zona-tv.simulada-fullscreen .reproductor {
-      width: 100vw !important;
-      height: 100vh !important;
-      height: 100dvh !important;
-      border-radius: 0 !important;
-    }
-
-    /* Botón flotante para salir si se usa pantalla completa simulada en móvil */
     .btn-salir-fs {
       display: none;
       position: fixed;
-      top: 14px;
-      right: 14px;
+      top: 12px;
+      right: 12px;
       z-index: 100000;
       padding: 8px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(245, 183, 0, 0.6);
-      background: rgba(9, 9, 11, 0.85);
+      border: 1px solid rgba(245, 183, 0, 0.7);
+      background: rgba(9, 9, 11, 0.75);
       color: var(--accent);
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      opacity: 0.85;
     }
 
-    .zona-tv.simulada-fullscreen ~ .btn-salir-fs {
+    .btn-salir-fs:hover {
+      opacity: 1;
+    }
+
+    body.modo-pantalla-completa .btn-salir-fs {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
-    /* Barra inferior con botones de redes y publicidad */
     .barra-redes {
       display: flex;
       align-items: center;
@@ -312,7 +315,6 @@
     .btn-red.yt svg { color: #ef4444; }
     .btn-red.ig svg { color: #f59e0b; }
 
-    /* Ventana modal para contratar publicidad */
     .modal-fondo {
       display: none;
       position: fixed;
@@ -407,7 +409,6 @@
       white-space: nowrap;
     }
 
-    /* Adaptación a móviles */
     @media (max-width: 640px) {
       .app {
         padding: 8px;
@@ -480,13 +481,12 @@
     </main>
 
     <button type="button" class="btn-salir-fs" id="btnSalirFs" onclick="salirPantallaCompleta()">
-      ✕ Salir de pantalla completa
+      ✕ Salir
     </button>
 
     <footer class="barra-redes" aria-label="Redes sociales y publicidad de Utrera TV">
       <span class="etiqueta-redes">Utrera TV</span>
       <nav class="lista-redes">
-        <!-- Facebook -->
         <a class="btn-red fb" href="https://www.facebook.com/Utreratvonline/" target="_blank" rel="noopener noreferrer" aria-label="Facebook de Utrera TV">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/>
@@ -494,7 +494,6 @@
           <span>Facebook</span>
         </a>
 
-        <!-- TikTok -->
         <a class="btn-red tt" href="https://www.tiktok.com/@utreratv" target="_blank" rel="noopener noreferrer" aria-label="TikTok de Utrera TV">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
@@ -502,172 +501,6 @@
           <span>TikTok</span>
         </a>
 
-        <!-- YouTube -->
         <a class="btn-red yt" href="https://www.youtube.com/@Utreratv" target="_blank" rel="noopener noreferrer" aria-label="YouTube de Utrera TV">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M23.5 6.2a3 3 0 0 0-2.11-2.12C19.53 3.58 12 3.58 12 3.58s-7.53 0-9.39.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.11 2.12c1.86.5 9.39.5 9.39.5s7.53 0 9.39-.5a3 3 0 0 0 2.11-2.12A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.5v-7l6.4 3.5-6.4 3.5z"/>
-          </svg>
-          <span>YouTube</span>
-        </a>
-
-        <!-- Instagram -->
-        <a class="btn-red ig" href="https://www.instagram.com/utreratv/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Utrera TV">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>
-          </svg>
-          <span>Instagram</span>
-        </a>
-
-        <!-- Publicítate con nosotros -->
-        <button type="button" class="btn-red publi" onclick="abrirModalPubli()" aria-label="Publicítate con nosotros">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M3 11v2a1 1 0 0 0 1 1h2.1l5.9 4.2a1 1 0 0 0 1.6-.8V5.6a1 1 0 0 0-1.6-.8L6.1 9H4a1 1 0 0 0-1 1zm13.5-1.5a1 1 0 0 0-1.4 1.4 2.5 2.5 0 0 1 0 2.2 1 1 0 1 0 1.4 1.4 4.5 4.5 0 0 0 0-5zm2.8-2.8a1 1 0 0 0-1.4 1.4 6.5 6.5 0 0 1 0 7 1 1 0 1 0 1.4 1.4 8.5 8.5 0 0 0 0-9.8z"/>
-          </svg>
-          <span>Publicítate con nosotros</span>
-        </button>
-      </nav>
-    </footer>
-  </div>
-
-  <!-- Ventana modal para contratar publicidad -->
-  <div class="modal-fondo" id="modalPubli" onclick="cerrarModalFondo(event)">
-    <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloPubli">
-      <div class="modal-cabecera">
-        <h2 class="modal-titulo" id="tituloPubli">Publicítate con nosotros</h2>
-        <button type="button" class="btn-cerrar" onclick="cerrarModalPubli()" aria-label="Cerrar">✕</button>
-      </div>
-      <p class="modal-texto">
-        Anuncia tu negocio, evento o marca en <strong>Utrera TV</strong>. Contacta directamente por teléfono o correo electrónico:
-      </p>
-
-      <div class="dato-contacto">
-        <div>
-          <a href="tel:637208407">📞 637 208 407</a> · <a href="tel:661678195">661 678 195</a>
-        </div>
-        <button type="button" class="btn-pequeno" onclick="copiarTexto('637208407 - 661678195', this)">Copiar</button>
-      </div>
-
-      <div class="dato-contacto">
-        <a href="mailto:utreratv1@gmail.com?subject=Publicidad%20en%20Utrera%20TV">✉️ utreratv1@gmail.com</a>
-        <button type="button" class="btn-pequeno" onclick="copiarTexto('utreratv1@gmail.com', this)">Copiar</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const iframeTv = document.getElementById("iframeTv");
-    const zonaTv = document.getElementById("zonaTv");
-    const modalPubli = document.getElementById("modalPubli");
-    const urlDirecto = "https://meshcast.io/view.html?geo=usw2&id=FairStay34978&autoplay=1&muted=0";
-
-    function forzarSonido() {
-      iframeTv.src = "";
-      setTimeout(() => {
-        iframeTv.src = urlDirecto + "&t=" + Date.now();
-      }, 80);
-    }
-
-    function estaEnFullscreenReal() {
-      return Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement
-      );
-    }
-
-    function togglePantallaCompleta() {
-      const elem = zonaTv;
-
-      if (estaEnFullscreenReal()) {
-        if (document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-        zonaTv.classList.remove("simulada-fullscreen");
-        return;
-      }
-
-      if (zonaTv.classList.contains("simulada-fullscreen")) {
-        zonaTv.classList.remove("simulada-fullscreen");
-        return;
-      }
-
-      const pedirFull =
-        elem.requestFullscreen ||
-        elem.webkitRequestFullscreen ||
-        elem.mozRequestFullScreen ||
-        elem.msRequestFullscreen;
-
-      if (pedirFull) {
-        try {
-          const resultado = pedirFull.call(elem);
-          if (resultado && typeof resultado.catch === "function") {
-            resultado.catch(() => {
-              zonaTv.classList.add("simulada-fullscreen");
-            });
-          }
-        } catch (e) {
-          zonaTv.classList.add("simulada-fullscreen");
-        }
-      } else {
-        zonaTv.classList.add("simulada-fullscreen");
-      }
-    }
-
-    function salirPantallaCompleta() {
-      zonaTv.classList.remove("simulada-fullscreen");
-      if (estaEnFullscreenReal()) {
-        if (document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-      }
-    }
-
-    document.addEventListener("fullscreenchange", () => {
-      if (estaEnFullscreenReal()) {
-        zonaTv.classList.remove("simulada-fullscreen");
-      }
-    });
-
-    document.addEventListener("webkitfullscreenchange", () => {
-      if (estaEnFullscreenReal()) {
-        zonaTv.classList.remove("simulada-fullscreen");
-      }
-    });
-
-    function abrirModalPubli() {
-      modalPubli.classList.add("abierto");
-    }
-
-    function cerrarModalPubli() {
-      modalPubli.classList.remove("abierto");
-    }
-
-    function cerrarModalFondo(event) {
-      if (event.target === modalPubli) {
-        cerrarModalPubli();
-      }
-    }
-
-    function copiarTexto(texto, boton) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(texto).then(() => {
-          const original = boton.textContent;
-          boton.textContent = "Copiado";
-          setTimeout(() => { boton.textContent = original; }, 1500);
-        }).catch(() => {});
-      }
-    }
-
-    window.addEventListener("load", () => {
-      if (!iframeTv.src.includes("meshcast.io")) {
-        iframeTv.src = urlDirecto;
-      }
-    });
-  </script>
-</body>
-</html>
+            <path d="M23.5 6.2a3 3 0 0 0-2.11-2.12C19.53 3.58 12 3.58 12 3.58s-7.53 0-9.39.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.11 2.12c1.86.5 9.39.5 9.39.5s7.53 0 9.39-.5a3 3 0 0 0 2.11-2.12A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6
