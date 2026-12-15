@@ -45,7 +45,7 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
       padding: 10px;
       gap: 10px;
     }
@@ -166,12 +166,63 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
     }
 
+    /* Ocupar el 100% real al entrar en pantalla completa */
+    .zona-tv:fullscreen,
+    .zona-tv:-webkit-full-screen,
+    .zona-tv.simulada-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      z-index: 99999 !important;
+      background: #000000 !important;
+    }
+
     .reproductor {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
       background: #000000;
+    }
+
+    .zona-tv:fullscreen .reproductor,
+    .zona-tv:-webkit-full-screen .reproductor,
+    .zona-tv.simulada-fullscreen .reproductor {
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      border-radius: 0 !important;
+    }
+
+    /* Botón flotante para salir si se usa pantalla completa simulada en móvil */
+    .btn-salir-fs {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 100000;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 183, 0, 0.6);
+      background: rgba(9, 9, 11, 0.85);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .zona-tv.simulada-fullscreen ~ .btn-salir-fs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* Barra inferior con botones de redes y publicidad */
@@ -428,6 +479,10 @@
       </iframe>
     </main>
 
+    <button type="button" class="btn-salir-fs" id="btnSalirFs" onclick="salirPantallaCompleta()">
+      ✕ Salir de pantalla completa
+    </button>
+
     <footer class="barra-redes" aria-label="Redes sociales y publicidad de Utrera TV">
       <span class="etiqueta-redes">Utrera TV</span>
       <nav class="lista-redes">
@@ -474,7 +529,7 @@
     </footer>
   </div>
 
-  <!-- Ventana de contacto comercial / publicidad -->
+  <!-- Ventana modal para contratar publicidad -->
   <div class="modal-fondo" id="modalPubli" onclick="cerrarModalFondo(event)">
     <div class="modal-caja" role="dialog" aria-modal="true" aria-labelledby="tituloPubli">
       <div class="modal-cabecera">
@@ -512,15 +567,58 @@
       }, 80);
     }
 
+    function estaEnFullscreenReal() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement
+      );
+    }
+
     function togglePantallaCompleta() {
       const elem = zonaTv;
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (elem.requestFullscreen) {
-          elem.requestFullscreen().catch(() => {});
-        } else if (elem.webkitRequestFullscreen) {
-          elem.webkitRequestFullscreen();
+
+      if (estaEnFullscreenReal()) {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+        zonaTv.classList.remove("simulada-fullscreen");
+        return;
+      }
+
+      if (zonaTv.classList.contains("simulada-fullscreen")) {
+        zonaTv.classList.remove("simulada-fullscreen");
+        return;
+      }
+
+      const pedirFull =
+        elem.requestFullscreen ||
+        elem.webkitRequestFullscreen ||
+        elem.mozRequestFullScreen ||
+        elem.msRequestFullscreen;
+
+      if (pedirFull) {
+        try {
+          const resultado = pedirFull.call(elem);
+          if (resultado && typeof resultado.catch === "function") {
+            resultado.catch(() => {
+              zonaTv.classList.add("simulada-fullscreen");
+            });
+          }
+        } catch (e) {
+          zonaTv.classList.add("simulada-fullscreen");
         }
       } else {
+        zonaTv.classList.add("simulada-fullscreen");
+      }
+    }
+
+    function salirPantallaCompleta() {
+      zonaTv.classList.remove("simulada-fullscreen");
+      if (estaEnFullscreenReal()) {
         if (document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         } else if (document.webkitExitFullscreen) {
@@ -528,6 +626,18 @@
         }
       }
     }
+
+    document.addEventListener("fullscreenchange", () => {
+      if (estaEnFullscreenReal()) {
+        zonaTv.classList.remove("simulada-fullscreen");
+      }
+    });
+
+    document.addEventListener("webkitfullscreenchange", () => {
+      if (estaEnFullscreenReal()) {
+        zonaTv.classList.remove("simulada-fullscreen");
+      }
+    });
 
     function abrirModalPubli() {
       modalPubli.classList.add("abierto");
